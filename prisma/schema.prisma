@@ -1,0 +1,399 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+  DRIVER
+  VOLUNTEER
+}
+
+enum SosStatus {
+  ACTIVE
+  RESOLVED
+  FALSE_ALARM
+}
+
+enum TripStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum RideStatus {
+  REQUESTED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum IncidentType {
+  HARASSMENT
+  ASSAULT
+  STALKING
+  UNSAFE_AREA
+  OTHER
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String?
+  email            String?   @unique
+  emailVerified    DateTime?
+  phone            String?   @unique
+  phoneVerified    Boolean   @default(false)
+  image            String?
+  passwordHash     String?
+  role             Role      @default(USER)
+  isActive         Boolean   @default(true)
+  isBanned         Boolean   @default(false)
+  twoFactorEnabled Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Relations
+  accounts         Account[]
+  sessions         Session[]
+  profile          Profile?
+  emergencyContacts EmergencyContact[]
+  incidents        Incident[]
+  trips            Trip[]
+  rideBookings     Ride[]            @relation("RidePassenger")
+  orders           Order[]
+  periodLogs       PeriodLog[]
+  notifications    Notification[]
+  forumPosts       ForumPost[]
+  forumComments    ForumComment[]
+  reports          Report[]
+  sosAlerts        SosAlert[]
+  locationUpdates  LocationUpdate[]
+
+  @@index([email])
+  @@index([phone])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Profile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  bio              String?
+  dateOfBirth      DateTime?
+  bloodGroup       String?
+  medicalNotes     String?
+  address          String?
+  city             String?
+  state            String?
+  pincode          String?
+  safetyScore      Int      @default(100)
+  safetyModeActive Boolean  @default(false)
+  avatarUrl        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmergencyContact {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  phone        String
+  relationship String
+  isVerified   Boolean  @default(false)
+  notifyOnSos  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SosAlert {
+  id          String    @id @default(cuid())
+  userId      String
+  latitude    Float
+  longitude   Float
+  address     String?
+  status      SosStatus @default(ACTIVE)
+  resolvedAt  DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id])
+}
+
+model Trip {
+  id              String     @id @default(cuid())
+  userId          String
+  startLatitude   Float
+  startLongitude  Float
+  endLatitude     Float?
+  endLongitude    Float?
+  startAddress    String?
+  endAddress      String?
+  status          TripStatus @default(ACTIVE)
+  shareToken      String     @unique @default(cuid())
+  estimatedArrival DateTime?
+  safelyArrived   Boolean   @default(false)
+  startedAt       DateTime  @default(now())
+  completedAt     DateTime?
+  user            User       @relation(fields: [userId], references: [id])
+  locationUpdates LocationUpdate[]
+}
+
+model LocationUpdate {
+  id        String   @id @default(cuid())
+  userId    String
+  tripId    String?
+  latitude  Float
+  longitude Float
+  accuracy  Float?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  trip      Trip?    @relation(fields: [tripId], references: [id])
+}
+
+model Driver {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  licenseNumber  String   @unique
+  vehicleType    String
+  vehicleNumber  String
+  isVerified     Boolean  @default(false)
+  isAvailable    Boolean  @default(false)
+  currentLat     Float?
+  currentLng     Float?
+  rating         Float    @default(5.0)
+  totalRides     Int      @default(0)
+  createdAt      DateTime @default(now())
+  rides          Ride[]   @relation("RideDriver")
+}
+
+model Ride {
+  id               String     @id @default(cuid())
+  passengerId      String
+  driverId         String?
+  pickupLat        Float
+  pickupLng        Float
+  dropLat          Float
+  dropLng          Float
+  pickupAddress    String?
+  dropAddress      String?
+  status           RideStatus @default(REQUESTED)
+  otp              String?
+  fareEstimate     Float?
+  actualFare       Float?
+  rating           Int?
+  feedback         String?
+  requestedAt      DateTime   @default(now())
+  acceptedAt       DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  passenger        User       @relation("RidePassenger", fields: [passengerId], references: [id])
+  driver           Driver?    @relation("RideDriver", fields: [driverId], references: [id])
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  mrp         Float?
+  images      String[]
+  category    String
+  brand       String?
+  stock       Int         @default(0)
+  isActive    Boolean     @default(true)
+  isFeatured  Boolean     @default(false)
+  tags        String[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  userId      String
+  status      OrderStatus @default(PENDING)
+  total       Float
+  address     String
+  city        String
+  pincode     String
+  phone       String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  user        User        @relation(fields: [userId], references: [id])
+  items       OrderItem[]
+  payment     Payment?
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  orderId         String        @unique
+  userId          String?
+  amount          Float
+  currency        String        @default("INR")
+  status          PaymentStatus @default(PENDING)
+  gateway         String        // stripe | razorpay
+  gatewayOrderId  String?
+  gatewayPaymentId String?
+  createdAt       DateTime      @default(now())
+  order           Order         @relation(fields: [orderId], references: [id])
+}
+
+model PeriodLog {
+  id           String   @id @default(cuid())
+  userId       String
+  startDate    DateTime
+  endDate      DateTime?
+  cycleLength  Int      @default(28)
+  symptoms     String[]
+  mood         String?
+  flow         String?  // light | medium | heavy
+  notes        String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model Incident {
+  id          String       @id @default(cuid())
+  userId      String
+  type        IncidentType
+  description String
+  latitude    Float?
+  longitude   Float?
+  address     String?
+  evidence    String[]     // file URLs
+  isAnonymous Boolean      @default(false)
+  isReviewed  Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  user        User         @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   // sos | ride | order | period | system
+  isRead    Boolean  @default(false)
+  data      Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model ForumPost {
+  id        String         @id @default(cuid())
+  userId    String
+  title     String
+  content   String
+  category  String
+  isAnonymous Boolean      @default(false)
+  isPinned  Boolean        @default(false)
+  isDeleted Boolean        @default(false)
+  likesCount Int           @default(0)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  user      User           @relation(fields: [userId], references: [id])
+  comments  ForumComment[]
+}
+
+model ForumComment {
+  id        String    @id @default(cuid())
+  postId    String
+  userId    String
+  content   String
+  isAnonymous Boolean @default(false)
+  isDeleted Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  post      ForumPost @relation(fields: [postId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String
+  targetId    String
+  reason      String
+  description String?
+  isReviewed  Boolean  @default(false)
+  action      String?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model SafeZone {
+  id          String   @id @default(cuid())
+  name        String
+  latitude    Float
+  longitude   Float
+  radius      Int      @default(100)
+  type        String   // police | hospital | shelter | friend
+  address     String?
+  phone       String?
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}

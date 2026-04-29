@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --purple: #7c3aed;
+    --purple-light: #a855f7;
+    --purple-glow: rgba(124, 58, 237, 0.35);
+    --pink: #f472b6;
+    --navy: #0a0a1a;
+    --navy-2: #0f0f2e;
+    --navy-3: #13132a;
+    --glass: rgba(255, 255, 255, 0.04);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text: #f8f4ff;
+    --text-muted: rgba(248, 244, 255, 0.55);
+    --card-bg: rgba(20, 18, 40, 0.7);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--navy);
+    color: var(--text);
+    font-family: var(--font-dm-sans), system-ui, sans-serif;
+  }
+
+  ::selection { background: var(--purple); color: white; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 10px; }
+
+  /* ── GLOBAL AUTOFILL FIX ── */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 9999px #1a1035 inset !important;
+    -webkit-text-fill-color: #f8f4ff !important;
+    caret-color: #f8f4ff !important;
+    background-color: #1a1035 !important;
+    color: #f8f4ff !important;
+    border-color: rgba(124, 58, 237, 0.4) !important;
+  }
+
+  /* ── GLOBAL INPUT STYLES ── */
+  input,
+  textarea,
+  select {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #f8f4ff !important;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(248, 244, 255, 0.3) !important;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    background-color: rgba(124, 58, 237, 0.08) !important;
+    border-color: #7c3aed !important;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2) !important;
+  }
+
+  /* Date inputs */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, var(--pink), var(--purple-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-btn {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    border: none;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .gradient-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px var(--purple-glow);
+    opacity: 0.92;
+  }
+
+  .font-cormorant { font-family: var(--font-cormorant); }
+  .font-syne { font-family: var(--font-syne); }
+  .font-dm-sans { font-family: var(--font-dm-sans); }
+
+  .section-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 50px;
+    background: var(--purple-glow);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #a855f7;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .sos-pulse { animation: sosPulse 1.5s ease-in-out infinite; }
+
+  @keyframes sosPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+    50% { box-shadow: 0 0 0 16px rgba(220, 38, 38, 0); }
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .float-anim { animation: float 6s ease-in-out infinite; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+}

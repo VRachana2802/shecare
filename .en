@@ -1,0 +1,69 @@
+# ============================================
+# SheCare — Environment Variables
+# Copy this file to .env.local and fill values
+# ============================================
+
+# ── DATABASE ────────────────────────────────
+# Neon / Supabase / Railway PostgreSQL
+DATABASE_URL="postgresql://neondb_owner:npg_8SXvBHETLi1Y@ep-jolly-paper-anqezpq1.c-6.us-east-1.aws.neon.tech/neondb?sslmode=require"
+
+# ── NEXTAUTH ─────────────────────────────────
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="kVLPuXHNYWkXBLZsjyBpW7K4997p/2HQ4wfWbqnfXX0="
+
+# ── GOOGLE OAUTH ─────────────────────────────
+GOOGLE_CLIENT_ID="your-google-client-id"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+
+# ── APPLE OAUTH ──────────────────────────────
+APPLE_ID="your-apple-service-id"
+APPLE_SECRET="your-apple-private-key"
+
+# ── EMAIL (SMTP) ─────────────────────────────
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="587"
+SMTP_USER="your-email@gmail.com"
+SMTP_PASS="your-app-password"
+FROM_EMAIL="noreply@shecare.in"
+FROM_NAME="SheCare"
+
+# ── TWILIO (SMS/OTP) ──────────────────────────
+TWILIO_ACCOUNT_SID="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+TWILIO_AUTH_TOKEN="your-auth-token"
+TWILIO_PHONE_NUMBER="+1234567890"
+
+# ── PUSHER (REALTIME) ─────────────────────────
+PUSHER_APP_ID="your-pusher-app-id"
+PUSHER_KEY="your-pusher-key"
+PUSHER_SECRET="your-pusher-secret"
+PUSHER_CLUSTER="ap2"
+NEXT_PUBLIC_PUSHER_KEY="your-pusher-key"
+NEXT_PUBLIC_PUSHER_CLUSTER="ap2"
+
+# ── STRIPE (PAYMENTS) ─────────────────────────
+STRIPE_SECRET_KEY="sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+STRIPE_WEBHOOK_SECRET="whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# ── RAZORPAY (PAYMENTS - INDIA) ───────────────
+RAZORPAY_KEY_ID="rzp_test_xxxxxxxxxxxxxxxx"
+RAZORPAY_KEY_SECRET="your-razorpay-secret"
+NEXT_PUBLIC_RAZORPAY_KEY_ID="rzp_test_xxxxxxxxxxxxxxxx"
+
+# ── MAPS ──────────────────────────────────────
+NEXT_PUBLIC_GOOGLE_MAPS_KEY="your-google-maps-api-key"
+NEXT_PUBLIC_MAPBOX_TOKEN="pk.eyJ1IjoieW91ciIsImEiOiJib3gifQ..."
+
+# ── CLOUDINARY (FILE UPLOADS) ─────────────────
+CLOUDINARY_CLOUD_NAME="your-cloud-name"
+CLOUDINARY_API_KEY="your-api-key"
+CLOUDINARY_API_SECRET="your-api-secret"
+
+# ── OPENAI (AI CHATBOT) ───────────────────────
+OPENAI_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# ── APP CONFIG ────────────────────────────────
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+NEXT_PUBLIC_APP_NAME="SheCare"
+NEXT_PUBLIC_SUPPORT_PHONE="+911800123456"
+NODE_ENV="development"

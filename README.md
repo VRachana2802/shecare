@@ -16,10 +16,6 @@ A production-ready, full-stack women's safety, wellness, and emergency support p
 | **Database** | PostgreSQL via Prisma ORM |
 | **Auth** | NextAuth.js v5 (Google, Apple, Email, OTP) |
 | **Realtime** | Pusher (SOS alerts, live tracking, notifications) |
-| **Payments** | Stripe + Razorpay |
-| **Email** | Nodemailer (SMTP) |
-| **SMS** | Twilio |
-| **State** | Zustand |
 
 ---
 
